@@ -1,0 +1,43 @@
+### Register transaction: Success
+POST http://localhost:8888/transactions
+Content-Type: application/json
+apikey: secure-api-key-1
+
+{
+  "user_id": 1,
+  "amount": 100,
+  "description": "Test item 1"
+}
+
+### Register transaction: Limit exceeded
+POST http://localhost:8888/transactions
+Content-Type: application/json
+apikey: secure-api-key-1
+
+{
+  "user_id": 1,
+  "amount": 1001,
+  "description": "Over limit"
+}
+
+### Register transaction: Bad request example (invalid JSON)
+POST http://localhost:8888/transactions
+Content-Type: application/json
+apikey: secure-api-key-1
+
+{
+  "user_id": 1,
+  "amount": "oops",
+  "description": "bad type"
+}
+
+### Register transaction: Unauthorized (invalid apikey)
+POST http://localhost:8888/transactions
+Content-Type: application/json
+apikey: wrong-key
+
+{
+  "user_id": 1,
+  "amount": 100,
+  "description": "Should fail auth"
+}
