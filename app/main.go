@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/go-playground/validator/v10"
@@ -22,8 +23,10 @@ const dbConnectTimeout = 10 * time.Second
 const maxUserTotalTransactionAmount = 1000
 
 func main() {
-	// Database connection
-	dsn := "root@tcp(db:3306)/codetest?parseTime=true"
+	dsn := os.Getenv("MYSQL_DSN")
+	if dsn == "" {
+		dsn = "root@tcp(127.0.0.1:3306)/codetest"
+	}
 	var db *sqlx.DB
 	var err error
 	deadline := time.Now().Add(dbConnectTimeout)
