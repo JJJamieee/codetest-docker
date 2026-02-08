@@ -7,14 +7,15 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/go-playground/validator/v10"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 )
 
 type RegisterTransactionRequest struct {
-	UserID      int    `json:"user_id"`
-	Amount      int    `json:"amount"`
-	Description string `json:"description"`
+	UserID      int    `json:"user_id" validate:"gt=0"`
+	Amount      int    `json:"amount" validate:"gt=0"`
+	Description string `json:"description" validate:"required,max=256"`
 }
 
 const dbConnectTimeout = 10 * time.Second
@@ -39,6 +40,7 @@ func main() {
 	defer db.Close()
 
 	repo := NewRepo(db)
+	validate := validator.New()
 
 	http.HandleFunc("/transactions", func(w http.ResponseWriter, r *http.Request) {
 		apikey := r.Header.Get("apikey")
@@ -49,6 +51,10 @@ func main() {
 
 		var req RegisterTransactionRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "invalid request", http.StatusBadRequest)
+			return
+		}
+		if errs := validate.Struct(req); errs != nil {
 			http.Error(w, "invalid request", http.StatusBadRequest)
 			return
 		}
